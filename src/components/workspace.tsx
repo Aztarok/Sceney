@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Keyboard,
   Link2,
+  ListVideo,
   LogOut,
   MonitorPlay,
   Pause,
@@ -21,12 +22,11 @@ import { hasPlaybackControls, videoEmbed } from "@/lib/host-resolver";
 import { Brand } from "./brand";
 import { AddLinkDialog } from "./add-link-dialog";
 import { VideoPlayer } from "./video-player";
+import { SaveQueue } from "./save-queue";
 import { VideoQueue } from "./video-queue";
 import { useVideoStore } from "./video-store-provider";
 
-type Account = { kind: "guest" } | { kind: "authenticated"; email: string };
-
-export function Workspace({ account }: { account: Account }) {
+export function Workspace({ email }: { email: string | null }) {
   const {
     videos,
     playback,
@@ -62,8 +62,7 @@ export function Workspace({ account }: { account: Account }) {
       event.metaKey ||
       event.altKey ||
       event.repeat ||
-      linkDialogRef.current?.open ||
-      helpDialogRef.current?.open
+      document.querySelector("dialog[open]")
     )
       return;
     const target = event.target;
@@ -136,6 +135,10 @@ export function Workspace({ account }: { account: Account }) {
           <Brand />
         </Link>
         <div className="header-actions">
+          <Link href="/playlists" className="button ghost" aria-label="Playlists" title="Playlists">
+            <ListVideo size={17} />
+            <span>Playlists</span>
+          </Link>
           <button
             className="button ghost"
             onClick={() => helpDialogRef.current?.showModal()}
@@ -144,25 +147,14 @@ export function Workspace({ account }: { account: Account }) {
             <Keyboard size={17} />
             <span>Shortcuts</span>
           </button>
-          {releaseFeatures.accounts && <span className="header-divider" />}
-          {releaseFeatures.accounts &&
-            (account.kind === "guest" ? (
-              <Link href="/login" className="button secondary">
-                Sign in
-              </Link>
-            ) : (
-              <div className="header-account">
-                <span className="avatar" title={account.email}>
-                  {account.email.charAt(0).toUpperCase()}
-                </span>
-                <span className="account-email">{account.email}</span>
-                <form action={signOut}>
-                  <button className="button secondary">
-                    <LogOut size={15} /> Sign out
-                  </button>
-                </form>
-              </div>
-            ))}
+          <span className="header-divider" />
+          {email ? <div className="header-account">
+            <span className="avatar" title={email}>{email.charAt(0).toUpperCase()}</span>
+            <span className="account-email">{email}</span>
+            <form action={signOut}>
+              <button className="button secondary"><LogOut size={15} /> Sign out</button>
+            </form>
+          </div> : <Link className="button secondary" href="/login">Sign in</Link>}
         </div>
       </header>
       <main id="main" className="workspace">
@@ -174,6 +166,7 @@ export function Workspace({ account }: { account: Account }) {
             </span>
           </div>
           <div className="studio-actions">
+            {email && <SaveQueue />}
             {releaseFeatures.websiteVideos && (
               <button
                 className="button secondary"
@@ -218,7 +211,7 @@ export function Workspace({ account }: { account: Account }) {
                     </span>
                   </div>
                   <h2>Drop videos here</h2>
-                  <p>No account needed.</p>
+                  <p>Add a few clips to get started.</p>
                   <button className="button primary" onClick={upload}>
                     <Upload size={16} /> Choose files
                   </button>
@@ -304,7 +297,7 @@ export function Workspace({ account }: { account: Account }) {
             </span>
           </div>
           <span className="session-caption">
-            On this device · Clears on refresh
+            On this device · Clears when you leave
           </span>
         </footer>
         <p className="status-message" role="status">

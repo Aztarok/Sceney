@@ -5,6 +5,6 @@ import { getSupabaseConfig } from "./config";
 
 export function createClient() {
   const config = getSupabaseConfig();
-  if (!config) throw new Error("Supabase environment variables are missing.");
+  if (!config) throw new Error("Supabase authentication is not configured.");
   return createBrowserClient(config.url, config.key);
 }

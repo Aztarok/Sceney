@@ -1,67 +1,38 @@
 # Sceney
 
-A local video queue built with Next.js, React, Tailwind CSS, and Zustand. Add files, arrange the order, and switch clips with your keyboard.
+Sceney plays a queue of local videos in your browser. Sign in to save playlists of uploaded media and web links and share them with other people.
 
-## Run locally
+## Run the app
 
-Requires Node.js 22.15 or newer. No accounts, API keys, or environment variables are needed.
+Use Node.js 22.15 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [the local studio](http://localhost:3000/studio) to choose videos or drop them onto the player. Drag clips to reorder them. Use keys 1–9 to jump between clips, Space to play or pause, and the arrow keys to move through the queue. Local files stay in the tab. Closing or refreshing the page clears the queue. The studio works with the Supabase settings left blank.
 
-## Features
+## Connect Supabase
 
-- Upload videos or drop files onto the studio. Files stay in the browser; there is no server upload or cloud storage.
-- Drag queue items or use their arrow buttons to reorder them.
-- Play clips in sequence, or turn off automatic advance to stop after each clip.
-- Press **1–9** to switch to a clip and restart it. Change a clip's key in the queue; reordering preserves its key.
-- Press **Space** to play/pause and **← / →** to select the previous/next clip. Typing fields and open dialogs suspend shortcuts. Focused native player controls retain their own Space/arrow behavior.
-- The queue clears when the page refreshes or the tab closes. Removing files releases their browser object URLs.
+1. Use a Supabase project with Email sign-in enabled. Apply the SQL in [the playlist migration](supabase/migrations/20261124014029_playlist_library.sql) to that project once. It creates the playlists table, its access policies, and the private `playlist-media` bucket.
+2. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` to the project URL and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key. Set `NEXT_PUBLIC_SITE_URL` to the app origin, such as `http://localhost:3000`.
+3. In **Authentication → URL Configuration**, set the site URL to the app origin. Add `http://localhost:3000/auth/callback?**` to the redirect allowlist for local development. Add the same callback pattern on your exact HTTPS deployment origin for production. The query contains the return destination and may include a Supabase PKCE flow ID.
+4. Restart the dev server after changing the environment. For production, set these values before running `npm run build`, then run `npm start`. Open signup to create an account. If email confirmation is enabled, open the email link in the same browser that started signup.
 
-Playback depends on browser codec support. MP4 and WebM are good starting points; MOV support varies by codec and browser.
+## Save and share a playlist
 
-The dark theme retains its purple palette. Tailwind v4 runs through `@tailwindcss/postcss`; theme and utilities are imported in global CSS without Preflight to preserve the existing reset.
+Open **Playlists** to create a private playlist. You can also assemble files in the signed-in studio, then choose **Save as playlist** to upload them in their current order. Cloud playlists accept audio and video files up to 52,428,800 bytes (about 52.4 MB) per file and up to 250 items per playlist. Playback depends on the browser's codecs. HTTPS links open on the original site.
 
-## Release scope
+Only the owner can change a playlist. Making it public adds it to the public directory and lets anyone open its link, view its items, and play its uploaded media. Making it private again removes it from the directory and closes access through that link. A link from a local development server works only where that server is reachable. Use a deployed app origin to share outside your machine.
 
-Website imports and accounts are disabled in `src/lib/release-features.ts`. The **Add link** and account controls are hidden, the store rejects links, and the player rejects linked media. The content security policy blocks frames and external media. `/login` and the auth callback redirect to the studio, and Supabase settings cannot activate accounts in this release.
-
-The earlier YouTube/X/Vimeo adapters and Supabase scaffolding remain in source for future development. They are not active features. Website imports are planned for a future paid subscription. There is no payment collection or subscription enforcement yet.
-
-**Release switches are not a paywall.** Before enabling paid features, implement authenticated server-side entitlement checks, verified billing webhooks, and ownership-based database policies where applicable. Review the provider integrations and allow only required origins in the CSP. Merely showing a button or changing a client flag does not enforce paid access.
-
-## Checks and production
+## Checks
 
 ```sh
 npm run typecheck
 npm test
 npm run build
 npm run verify:release
-npm audit
-npm start
 ```
 
-Unit tests cover playback order, reordering, rapid key switching, stale player events, shortcut uniqueness, object URL cleanup, invalid input, isolated stores, and disabled imports/accounts. `verify:release` starts and stops its own production server to check UI visibility, redirects, fresh script nonces, and security headers.
-
-Deploy with a Node.js server and HTTPS. HTML is rendered dynamically for a fresh CSP nonce on every request and must not be put in a shared HTML cache. Static export is not supported by this configuration. No database is required.
-
-See [SECURITY.md](SECURITY.md) for the current security scope and credential handling.
-
-## Key files
-
-```text
-src/components/workspace.tsx       Studio, file input, and keyboard controls
-src/components/video-player.tsx    Native video playback and dormant embeds
-src/components/video-queue.tsx     Ordering and shortcut controls
-src/stores/video-store.ts          Shared queue and playback state
-src/lib/release-features.ts        Disabled future features
-src/lib/security-headers.ts        Content security policy and response headers
-src/proxy.ts                      Per-request CSP nonce
-src/app/globals.css                Tailwind imports and responsive theme
-tests/                            State and release regression tests
-scripts/verify-release.mjs         Production HTTP checks
-```
+The release check starts its own production server. It checks the guest studio, library and account pages, the callback redirect, cache headers, and per-request script nonces. See [SECURITY.md](SECURITY.md) for the access model.

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="515" gradientUnits="userSpaceOnUse"><stop stop-color="#514058"/><stop offset=".44" stop-color="#a47680"/><stop offset=".78" stop-color="#d9a58c"/><stop offset="1" stop-color="#b9868b"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(321 245) scale(360 277)" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd9ae" stop-opacity=".55"/><stop offset="1" stop-color="#f2b99d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sun" x1="330" y1="161" x2="330" y2="267" gradientUnits="userSpaceOnUse"><stop stop-color="#f7d7b1"/><stop offset="1" stop-color="#e9ba9d"/></linearGradient>
+    <linearGradient id="far" x1="600" y1="304" x2="600" y2="557" gradientUnits="userSpaceOnUse"><stop stop-color="#a97f8a"/><stop offset="1" stop-color="#75637c"/></linearGradient>
+    <linearGradient id="ridge" x1="801" y1="292" x2="737" y2="580" gradientUnits="userSpaceOnUse"><stop stop-color="#d4a28e"/><stop offset=".41" stop-color="#a17884"/><stop offset="1" stop-color="#665670"/></linearGradient>
+    <linearGradient id="dune" x1="434" y1="384" x2="547" y2="675" gradientUnits="userSpaceOnUse"><stop stop-color="#c19690"/><stop offset=".45" stop-color="#8e7087"/><stop offset="1" stop-color="#514961"/></linearGradient>
+    <linearGradient id="shadow" x1="769" y1="400" x2="860" y2="675" gradientUnits="userSpaceOnUse"><stop stop-color="#60516b"/><stop offset="1" stop-color="#342f47"/></linearGradient>
+    <linearGradient id="front" x1="393" y1="517" x2="409" y2="675" gradientUnits="userSpaceOnUse"><stop stop-color="#7f657e"/><stop offset="1" stop-color="#3c354c"/></linearGradient>
+    <radialGradient id="vignette" cx="0" cy="0" r="1" gradientTransform="translate(566 301) scale(772 472)" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#251c34" stop-opacity="0"/><stop offset="1" stop-color="#251c34" stop-opacity=".55"/></radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v675H0z"/>
+  <path fill="url(#glow)" d="M0 0h1200v675H0z"/>
+  <circle cx="327" cy="222" r="55" fill="url(#sun)" opacity=".91"/>
+  <path d="M0 366c137-58 182-39 278-16 75 18 143 12 212-13 118-42 158-26 274 7 118 34 202-35 278-19 65 14 96 24 158 33v317H0Z" fill="url(#far)"/>
+  <path d="M0 414c173 14 275 65 431 8 125-45 235-121 368-123 136-2 252 98 401 69v307H0Z" fill="url(#ridge)"/>
+  <path d="M431 422c135-48 238-122 368-123-39 57-114 100-135 166-19 59 16 125 38 210H249Z" fill="#6e5c77" opacity=".49"/>
+  <path d="M600 381c75-37 132-68 197-80 74 4 119 27 159 43-89-31-179-12-239 15l-100 41Z" fill="#e8b29a" opacity=".27"/>
+  <path d="M0 476c170-5 237-89 379-92 142-4 213 92 368 121 154 29 289-15 453-89v259H0Z" fill="url(#dune)"/>
+  <path d="M379 384c133-3 214 92 368 121 154 29 289-15 453-89v259H679c-69-107-98-143-151-185-41-34-84-69-149-106Z" fill="url(#shadow)"/>
+  <path d="M112 457c92-28 157-68 251-73 80-5 138 28 193 62-68-30-118-54-181-47-102 12-148 51-263 58Z" fill="#e3b29e" opacity=".33"/>
+  <path d="M0 572c187-87 287-61 421-11 133 51 258 37 384 23 153-18 275 31 395 75v16H0Z" fill="url(#front)"/>
+  <path d="M0 571c190-83 280-57 421-10 146 49 261 34 384 23-96 30-196 48-324 25C252 568 240 519 0 589Z" fill="#aa8290" opacity=".25"/>
+  <g stroke="#bea3a8" stroke-linecap="round" opacity=".14"><path d="M24 501c133-8 202-62 302-76"/><path d="M13 511c124-9 206-57 301-74"/><path d="M14 522c118-10 206-53 284-65"/><path d="M58 527c100-14 168-47 226-54"/><path d="M88 529c80-14 145-40 178-41"/><path d="M42 601c122-32 220-20 318 10"/><path d="M25 612c128-32 238-15 337 15"/><path d="M11 626c135-30 256-10 354 17"/><path d="M13 639c136-25 254-7 334 15"/></g>
+  <path fill="url(#vignette)" d="M0 0h1200v675H0z"/>
+  <path filter="url(#grain)" opacity=".035" fill="#fff" d="M0 0h1200v675H0z"/>
+</svg>

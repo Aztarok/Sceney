@@ -95,7 +95,7 @@ export function createVideoStore() {
           title: file.name,
           src: URL.createObjectURL(file),
           source: "file",
-          bytes: file.size,
+          file,
           shortcut: null,
         }));
         const skipped = files.length - added.length;

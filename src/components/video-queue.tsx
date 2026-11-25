@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { SHORTCUTS, isShortcut } from "@/lib/video";
+import { formatMegabytes } from "@/lib/file-size";
 import { embedLabel, videoEmbed } from "@/lib/host-resolver";
 import { useVideoStore } from "./video-store-provider";
 
@@ -121,7 +122,7 @@ export function VideoQueue({ onUpload }: { onUpload: () => void }) {
                       {String(index + 1).padStart(2, "0")}{" "}
                       <span className="meta-dot">·</span>{" "}
                       {video.source === "file"
-                        ? (video.bytes / 1024 / 1024).toFixed(1) + " MB"
+                        ? formatMegabytes(video.file.size)
                         : embedLabel(embed)}
                     </span>
                   </span>

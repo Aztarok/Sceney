@@ -154,7 +154,8 @@ test("uploads use real object URLs and release them on removal and clear", async
     ]);
   const [first, second] = store.getState().videos;
   assert.equal(first.source, "file");
-  assert.equal(first.bytes, 11);
+  assert.equal(first.file.size, 11);
+  assert.equal(first.file.name, "one.mp4");
   assert.equal(await (await fetch(first.src)).text(), "video bytes");
   store.getState().remove(first.id);
   await assert.rejects(fetch(first.src));

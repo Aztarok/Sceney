@@ -20,7 +20,7 @@ export type Video = {
   title: string;
   src: string;
   shortcut: Shortcut | null;
-} & ({ source: "file"; bytes: number } | { source: "link" });
+} & ({ source: "file"; file: File } | { source: "link" });
 
 export function moveVideo(videos: Video[], id: string, destination: number) {
   const source = videos.findIndex((video) => video.id === id);

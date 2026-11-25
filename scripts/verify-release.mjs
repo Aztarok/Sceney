@@ -5,8 +5,10 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import nextEnv from "@next/env";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+nextEnv.loadEnvConfig(root, false);
 const probe = createServer();
 probe.listen(0, "127.0.0.1");
 await once(probe, "listening");
@@ -16,6 +18,7 @@ await new Promise((resolve, reject) =>
 );
 // NextRequest normalizes loopback URLs to localhost.
 const origin = `http://localhost:${port}`;
+const callbackOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || origin).origin;
 const server = spawn(
   process.execPath,
   [
@@ -32,8 +35,7 @@ const server = spawn(
       ...process.env,
       NODE_ENV: "production",
       NEXT_TELEMETRY_DISABLED: "1",
-      NEXT_PUBLIC_SUPABASE_URL: "https://unused.example.invalid",
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-publishable-placeholder",
+      NEXT_PUBLIC_SITE_URL: callbackOrigin,
     },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
@@ -55,8 +57,7 @@ function checkHeaders(response) {
   assert.ok(nonce, "a fresh CSP nonce is required");
   assert.ok(!csp.includes("'unsafe-eval'"), "production must not allow eval");
   for (const directive of [
-    "media-src blob:",
-    "connect-src 'self'",
+    "media-src 'self' blob:",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'none'",
@@ -65,6 +66,9 @@ function checkHeaders(response) {
   ]) {
     assert.ok(csp.split("; ").includes(directive), `missing ${directive}`);
   }
+  const connections = csp.split("; ").find((directive) => directive.startsWith("connect-src "));
+  assert.ok(connections?.split(" ").includes("'self'"));
+  assert.ok(!connections.includes("*"));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
@@ -103,8 +107,8 @@ try {
   const nonce = checkHeaders(response);
   assert.notEqual(nonce, "untrusted-client-nonce");
   const html = await response.text();
-  assert.match(html, /Upload videos/);
-  assert.doesNotMatch(html, /Add link|Sign in|Sign out|<iframe\b/);
+  assert.match(html, /href="\/studio"/);
+  assert.match(html, /href="\/playlists"/);
   const scripts = [...html.matchAll(/<script\b[^>]*>/g)];
   assert.ok(scripts.length > 0, "Next.js scripts must be rendered");
   for (const [tag] of scripts)
@@ -121,25 +125,36 @@ try {
   );
   await second.body?.cancel();
 
-  for (const path of [
-    "/login",
-    "/auth/callback?code=unused&next=https://example.invalid/",
+  for (const [path, expected] of [
+    ["/studio", /Upload videos/],
+    ["/playlists", /playlist/i],
+    ["/login", /name="password"/],
+    ["/signup", /name="email"/],
+    ["/forgot-password", /name="email"/],
   ]) {
-    const redirect = await fetch(origin + path, { redirect: "manual" });
-    assert.equal(redirect.status, 307);
-    assert.equal(
-      new URL(redirect.headers.get("location"), origin).href,
-      origin + "/",
-    );
-    checkHeaders(redirect);
-    await redirect.body?.cancel();
+    const page = await fetch(origin + path, { redirect: "manual" });
+    assert.equal(page.status, 200, path);
+    checkHeaders(page);
+    const body = await page.text();
+    assert.match(body, expected);
+    if (path === "/studio") {
+      assert.doesNotMatch(body, /Sign out|<iframe\b/);
+      assert.match(body, /type="file"/);
+    }
   }
+  const callback = await fetch(origin + "/auth/callback?next=https://example.invalid/", { redirect: "manual" });
+  assert.equal(callback.status, 307);
+  const location = new URL(callback.headers.get("location"), origin);
+  assert.equal(location.origin, callbackOrigin);
+  assert.equal(location.pathname, "/login");
+  checkHeaders(callback);
+  await callback.body?.cancel();
   const missing = await fetch(origin + "/missing-release-test");
   assert.equal(missing.status, 404);
   checkHeaders(missing);
   await missing.body?.cancel();
   console.log(
-    "Production release verified: uploads visible, imports/accounts disabled, redirects local, nonce CSP and security headers active.",
+    "Verified guest studio, playlists, account pages, callback redirect, nonce CSP and private cache headers.",
   );
 } finally {
   server.kill();

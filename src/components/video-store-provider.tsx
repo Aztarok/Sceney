@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { useStore } from "zustand";
-import { usePathname } from "next/navigation";
 import { createVideoStore, type VideoStore } from "@/stores/video-store";
 
 const VideoStoreContext = createContext<ReturnType<
@@ -17,10 +16,7 @@ const VideoStoreContext = createContext<ReturnType<
 
 export function VideoStoreProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createVideoStore);
-  const pathname = usePathname();
-  useEffect(() => {
-    if (pathname !== "/") store.getState().pause();
-  }, [pathname, store]);
+  // Leaving the studio releases the local files.
   useEffect(() => () => store.getState().clear(), [store]);
   return (
     <VideoStoreContext.Provider value={store}>
